@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["client", "admin"] }
+      },
+      "required": ["uid", "email"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A mediation or advisory room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "resolved", "archived"] },
+        "createdBy": { "type": "string" },
+        "caseStrength": { "type": "number" },
+        "nextSteps": { "type": "array", "items": { "type": "string" } },
+        "caseSummary": {
+          "type": "object",
+          "properties": {
+            "keyFacts": { "type": "array", "items": { "type": "string" } },
+            "legalArguments": { "type": "array", "items": { "type": "string" } },
+            "potentialOutcomes": { "type": "array", "items": { "type": "string" } },
+            "lastUpdated": { "type": "number" }
+          }
+        }
+      },
+      "required": ["id", "name", "participants", "createdAt", "status"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A message within a room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "content": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+        "timestamp": { "type": "number" },
+        "advisorMode": { "type": "string" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["id", "roomId", "content", "role", "timestamp"]
+    },
+    "Evidence": {
+      "title": "Evidence",
+      "description": "Evidence uploaded for a case",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "type": { "type": "string", "enum": ["photo", "screenshot", "chat", "document", "receipt"] },
+        "url": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "name": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "metadata": { "type": "object" }
+      },
+      "required": ["id", "roomId", "type", "url", "timestamp", "name"]
+    },
+    "LegalDocument": {
+      "title": "LegalDocument",
+      "description": "Generated legal documents",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "type": { "type": "string", "enum": ["FIR", "NOTICE", "COMPLAINT"] },
+        "content": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "final"] }
+      },
+      "required": ["id", "roomId", "type", "content", "createdAt", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Mediation and advisory rooms"
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages within a specific room"
+    },
+    "/evidence/{evidenceId}": {
+      "schema": "Evidence",
+      "description": "Evidence files"
+    },
+    "/documents/{documentId}": {
+      "schema": "LegalDocument",
+      "description": "Legal documents"
+    }
+  }
+}

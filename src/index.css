@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Cormorant Garamond", serif;
+  
+  --color-brand-bg: #2D1B14; /* Deep Mahogany */
+  --color-brand-ink: #F5F2ED; /* Parchment White */
+  --color-brand-line: #D4AF37; /* Brass/Gold */
+  --color-brand-accent: #D4AF37; 
+  --color-brand-success: #4A6741;
+  --color-brand-court: #8B0000;
+  --color-parchment: #F5F2ED;
+  --color-leather: #1A0F0A;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-bg text-brand-ink font-sans;
+    background-image: radial-gradient(circle at center, #3d251c 0%, #2D1B14 100%);
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
+
+.court-panel {
+  @apply bg-leather/80 backdrop-blur-md border border-brand-line/30 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)];
+}
+
+.parchment-bubble {
+  @apply bg-parchment text-[#2D1B14] rounded-2xl p-6 shadow-md border-l-4 border-brand-line relative;
+  box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+}
+
+.parchment-bubble::after {
+  content: '';
+  @apply absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-br from-transparent via-transparent to-black/5 rounded-br-2xl;
+}
+
+.brass-button {
+  @apply border border-brand-line text-brand-line px-6 py-3 rounded-xl font-serif italic hover:bg-brand-line hover:text-brand-bg transition-all duration-300 uppercase tracking-widest text-[10px] shadow-lg;
+}
+
+.active-tab {
+  @apply border-b-2 border-brand-line text-brand-line;
+}
+
+.mono-label {
+  @apply font-mono text-[9px] uppercase tracking-[0.2em] text-brand-line/60;
+}
+

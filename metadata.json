@@ -1,0 +1,8 @@
+{
+  "name": "DHARMADHYAKSHA: AI Legal Advocate",
+  "description": "Multilingual AI-Powered Justice-as-a-Service Platform for India. Supports Hinglish/regional code-mixed languages, generates legal documents (FIR, Notices), and manages evidence-backed case files.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
