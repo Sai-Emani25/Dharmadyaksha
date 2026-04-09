@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const usersByPhone = new Map();
+const usersByEmail = new Map();
 const casesByUserId = new Map();
 const documentsByUserId = new Map();
 const evidenceByUserId = new Map();
@@ -88,6 +89,11 @@ export function getStoreMode() {
 
 export async function findUser(filter) {
   if (hasSupabase()) {
+    if (filter.email) {
+      const { data, error } = await supabase.from('users').select('*').eq('email', filter.email).maybeSingle();
+      if (error) throw error;
+      return normalizeUser(data);
+    }
     if (filter.phone) {
       const { data, error } = await supabase.from('users').select('*').eq('phone', filter.phone).maybeSingle();
       if (error) throw error;
@@ -100,8 +106,12 @@ export async function findUser(filter) {
     }
   }
 
+  if (filter.email) return usersByEmail.get(filter.email) ?? null;
   if (filter.phone) return usersByPhone.get(filter.phone) ?? null;
   if (filter.id) {
+    for (const user of usersByEmail.values()) {
+      if (user.id === filter.id) return user;
+    }
     for (const user of usersByPhone.values()) {
       if (user.id === filter.id) return user;
     }
@@ -124,7 +134,8 @@ export async function saveUser(user) {
     return normalizeUser(data);
   }
 
-  usersByPhone.set(user.phone, user);
+  if (user.phone) usersByPhone.set(user.phone, user);
+  if (user.email) usersByEmail.set(user.email, user);
   return user;
 }
 

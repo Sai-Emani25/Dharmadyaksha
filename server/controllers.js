@@ -1,4 +1,3 @@
-import bcrypt from 'bcryptjs';
 import { getBearerToken, signAuthToken, verifyAuthToken } from './auth.js';
 import {
   findUser,
@@ -14,7 +13,7 @@ import {
 } from './store.js';
 
 function sanitizeUser(user) {
-  return { id: user.id, name: user.name, phone: user.phone, email: user.email };
+  return { id: user.id, name: user.name, phone: user.phone || '', email: user.email };
 }
 
 function requireUserId(req) {
@@ -222,26 +221,78 @@ function scoreLawyer(lawyer, specialties, language, pincode) {
 
 export async function register(req, res) {
   try {
-    const { name, email, phone, password } = req.body;
-    if (!name || !email || !phone || !password) return res.status(400).json({ success: false, message: 'All fields are required.' });
-    const existingUser = await findUser({ phone });
-    if (existingUser) return res.status(400).json({ success: false, message: 'Phone already registered' });
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const user = await saveUser({ id: crypto.randomUUID(), name, email, phone, password: hashedPassword, createdAt: Date.now() });
-    return res.status(200).json({ success: true, message: 'Registration successful!', token: signAuthToken(user.id), user: sanitizeUser(user) });
+    const { name, email, phone } = req.body ?? {};
+    if (!name || !email || !phone) {
+      return res.status(400).json({ success: false, message: 'Name, email, and phone are required.' });
+    }
+
+    const existingUser = (await findUser({ phone })) ?? (await findUser({ email }));
+    const user =
+      existingUser
+        ? await saveUser({
+            ...existingUser,
+            name,
+            email,
+            phone,
+          })
+        : await saveUser({
+            id: crypto.randomUUID(),
+            name,
+            email,
+            phone,
+            password: '',
+            createdAt: Date.now(),
+          });
+
+    return res.status(200).json({
+      success: true,
+      message: existingUser ? 'Welcome back.' : 'Profile created successfully.',
+      token: signAuthToken(user.id),
+      user: sanitizeUser(user),
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : 'Registration failed' });
+    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : 'Access failed' });
   }
 }
 
 export async function login(req, res) {
   try {
-    const { phone, password } = req.body;
+    const { phone } = req.body ?? {};
+    if (!phone) return res.status(400).json({ success: false, message: 'Phone number is required.' });
+
     const user = await findUser({ phone });
-    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ success: false, message: 'Invalid credentials' });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'No profile found for that phone number. Add your details first.' });
+    }
+
     return res.status(200).json({ success: true, token: signAuthToken(user.id), user: sanitizeUser(user) });
   } catch (error) {
     return res.status(500).json({ success: false, message: error instanceof Error ? error.message : 'Login failed' });
+  }
+}
+
+export async function loginAsDemo(req, res) {
+  try {
+    const demoProfile = {
+      name: 'Demo Citizen',
+      email: 'demo@dharmadyaksha.local',
+      phone: '9999999999',
+    };
+    const existingUser = await findUser({ email: demoProfile.email });
+    const user =
+      existingUser ??
+      (await saveUser({
+        id: 'demo-user',
+        name: demoProfile.name,
+        email: demoProfile.email,
+        phone: demoProfile.phone,
+        password: '',
+        createdAt: Date.now(),
+      }));
+
+    return res.status(200).json({ success: true, token: signAuthToken(user.id), user: sanitizeUser(user) });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : 'Demo login failed' });
   }
 }
 

@@ -28,9 +28,10 @@ import {
   getEvidence,
   getSystemStatus,
   legalChat,
+  loginAsDemo,
   loginUser,
-  registerUser,
   removeToken,
+  registerUser,
   saveEvidence as persistEvidence,
   setToken,
   type AnalyzeLegalResponse,
@@ -67,7 +68,6 @@ interface SpeechRecognitionLike {
 }
 
 const languages = ['Auto Detect', 'English', 'Hindi', 'Hinglish', 'Tamil', 'Tanglish', 'Kannada', 'Kanglish', 'Telugu', 'Tenglish'];
-const registerInitial = { name: '', email: '', phone: '', password: '' };
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('login');
@@ -78,8 +78,8 @@ export default function App() {
   const [documents, setDocuments] = useState<GeneratedDocument[]>([]);
   const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
   const [storeMode, setStoreMode] = useState<'memory' | 'supabase'>('memory');
-  const [login, setLogin] = useState({ phone: '', password: '' });
-  const [register, setRegister] = useState(registerInitial);
+  const [details, setDetails] = useState({ name: '', email: '', phone: '' });
+  const [login, setLogin] = useState({ phone: '' });
   const [problem, setProblem] = useState('');
   const [pincode, setPincode] = useState('');
   const [language, setLanguage] = useState('Auto Detect');
@@ -154,12 +154,11 @@ export default function App() {
     } catch {}
   }
 
-  async function submitLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function continueAsDemo() {
     setSubmitting(true);
     setError(null);
     try {
-      const result = await loginUser(login);
+      const result = await loginAsDemo();
       setToken(result.token);
       setUser(result.user);
       setScreen('workspace');
@@ -172,20 +171,37 @@ export default function App() {
     }
   }
 
-  async function submitRegister(event: FormEvent<HTMLFormElement>) {
+  async function submitDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      const result = await registerUser(register);
+      const result = await registerUser(details);
       setToken(result.token);
       setUser(result.user);
-      setRegister(registerInitial);
       setScreen('workspace');
       setTab('overview');
       await refreshWorkspaceData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed.');
+      setError(err instanceof Error ? err.message : 'Access failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function submitPhoneLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const result = await loginUser(login);
+      setToken(result.token);
+      setUser(result.user);
+      setScreen('workspace');
+      setTab('overview');
+      await refreshWorkspaceData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
       setSubmitting(false);
     }
@@ -335,7 +351,7 @@ export default function App() {
     recognition.start();
   }
 
-  function logout() {
+  async function logout() {
     removeToken();
     setUser(null);
     setCases([]);
@@ -349,7 +365,6 @@ export default function App() {
     setJuryMatches(null);
     setPincode('');
     setLanguage('Auto Detect');
-    setLogin({ phone: '', password: '' });
     setScreen('login');
   }
 
@@ -364,7 +379,7 @@ export default function App() {
             <h1 className="text-4xl font-bold tracking-[0.06em] text-brand-line sm:text-5xl">Dharmadhyaksha</h1>
             <p className="max-w-3xl text-sm leading-7 text-brand-ink/70">{welcome}</p>
           </div>
-          {user ? <div className="flex items-center gap-3 rounded-2xl border border-brand-line/20 bg-black/15 px-4 py-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-line/10 text-brand-line"><UserRound size={18} /></div><div><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-brand-ink/55">{user.phone}</p></div></div> : null}
+          {user ? <div className="flex items-center gap-3 rounded-2xl border border-brand-line/20 bg-black/15 px-4 py-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-line/10 text-brand-line"><UserRound size={18} /></div><div><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-brand-ink/55">{user.email}</p></div></div> : null}
         </div>
       </header>
 
@@ -373,27 +388,59 @@ export default function App() {
       {!user ? (
         <section className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="court-panel p-6 sm:p-8">
-            <p className="mono-label mb-4">{screen === 'login' ? 'Citizen Access' : 'Create Account'}</p>
-            <h2 className="mb-3 text-3xl font-semibold text-brand-line">{screen === 'login' ? 'Access your legal workspace' : 'Register for multilingual legal support'}</h2>
-            <p className="mb-8 text-sm leading-7 text-brand-ink/70">Phone-based onboarding with multilingual legal intake, digital evidence handling, and guided complaint drafting.</p>
+            <p className="mono-label mb-4">Citizen Access</p>
+            <h2 className="mb-3 text-3xl font-semibold text-brand-line">
+              {screen === 'register' ? 'Create your workspace access' : 'Sign in to your legal workspace'}
+            </h2>
+            <p className="mb-8 text-sm leading-7 text-brand-ink/70">
+              {screen === 'register'
+                ? 'Create a simple local profile with your details. You can return later using just your phone number.'
+                : 'Sign in with your phone number, or use the demo workspace instantly.'}
+            </p>
             {screen === 'login' ? (
-              <form className="space-y-5" onSubmit={submitLogin}>
-                <Input label="Phone Number" value={login.phone} onChange={(v) => setLogin((p) => ({ ...p, phone: v }))} />
-                <Input label="Password" type="password" value={login.password} onChange={(v) => setLogin((p) => ({ ...p, password: v }))} />
-                <button className="brass-button w-full justify-center" disabled={submitting} type="submit">{submitting ? 'Signing In...' : 'Sign In'}</button>
-              </form>
+              <div className="space-y-6">
+                <button className="brass-button w-full justify-center" disabled={submitting} onClick={continueAsDemo} type="button">
+                  {submitting ? 'Opening demo...' : 'Continue as Demo User'}
+                </button>
+                <form className="space-y-4" onSubmit={submitPhoneLogin}>
+                  <Input label="Phone Number" value={login.phone} onChange={(value) => setLogin({ phone: value })} />
+                  <button className="secondary-button w-full justify-center" disabled={submitting} type="submit">
+                    {submitting ? 'Signing in...' : 'Sign In'}
+                  </button>
+                </form>
+                <button
+                  className="text-sm text-brand-line/80 hover:text-brand-line"
+                  onClick={() => {
+                    setError(null);
+                    setScreen('register');
+                  }}
+                  type="button"
+                >
+                  Need an account? Sign up here.
+                </button>
+              </div>
             ) : (
-              <form className="space-y-5" onSubmit={submitRegister}>
-                <Input label="Name" value={register.name} onChange={(v) => setRegister((p) => ({ ...p, name: v }))} />
-                <Input label="Email" type="email" value={register.email} onChange={(v) => setRegister((p) => ({ ...p, email: v }))} />
-                <Input label="Phone Number" value={register.phone} onChange={(v) => setRegister((p) => ({ ...p, phone: v }))} />
-                <Input label="Password" type="password" value={register.password} onChange={(v) => setRegister((p) => ({ ...p, password: v }))} />
-                <button className="brass-button w-full justify-center" disabled={submitting} type="submit">{submitting ? 'Creating Account...' : 'Create Account'}</button>
-              </form>
+              <div className="space-y-6">
+                <form className="space-y-4" onSubmit={submitDetails}>
+                  <Input label="Name" value={details.name} onChange={(value) => setDetails((prev) => ({ ...prev, name: value }))} />
+                  <Input label="Email" type="email" value={details.email} onChange={(value) => setDetails((prev) => ({ ...prev, email: value }))} />
+                  <Input label="Phone Number" value={details.phone} onChange={(value) => setDetails((prev) => ({ ...prev, phone: value }))} />
+                  <button className="secondary-button w-full justify-center" disabled={submitting} type="submit">
+                    {submitting ? 'Creating account...' : 'Sign Up'}
+                  </button>
+                </form>
+                <button
+                  className="text-sm text-brand-line/80 hover:text-brand-line"
+                  onClick={() => {
+                    setError(null);
+                    setScreen('login');
+                  }}
+                  type="button"
+                >
+                  Already have an account? Sign in here.
+                </button>
+              </div>
             )}
-            <button className="mt-6 text-sm text-brand-line/80 hover:text-brand-line" onClick={() => { setError(null); setScreen((prev) => prev === 'login' ? 'register' : 'login'); }} type="button">
-              {screen === 'login' ? 'Need an account? Register here.' : 'Already registered? Sign in here.'}
-            </button>
           </div>
 
           <div className="court-panel p-6 sm:p-8">
@@ -462,7 +509,7 @@ export default function App() {
             ) : null}
 
             {tab === 'intake' ? (
-              <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+              <div className="intake-stage-shell">
                 <Panel title="Multilingual + Code-Mixed Intake" subtitle="Type or speak naturally in English, Hindi, Hinglish, Tanglish, Kanglish, and more">
                   <div className="intake-mode-switch mb-5 flex gap-2 rounded-2xl border border-brand-line/15 bg-black/10 p-2">
                     <button className={cn('mode-toggle', conversationMode === 'chat' && 'mode-toggle-active')} onClick={() => setConversationMode('chat')} type="button">Chat</button>
@@ -510,9 +557,6 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-                </Panel>
-                <Panel title="Smart Next-Step Navigator" subtitle="Action-oriented guidance">
-                  {analysis ? <div className="space-y-3"><Card label="Current Stage" value={analysis.navigator.currentStage} /><ListCard label="Recommended Actions" items={analysis.navigator.nextSteps} /><Card label="FIR Assistance" value={analysis.fir_template.title} /></div> : <div className="space-y-3"><Feature text="Language detection for pure and mixed speech patterns." icon={Globe2} /><Feature text="Voice-to-legal intake for spoken complaints." icon={Mic} /><Feature text="Structured legal mapping and draft-ready outputs." icon={Scale} /></div>}
                 </Panel>
               </div>
             ) : null}

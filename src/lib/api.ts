@@ -3,7 +3,7 @@ const TOKEN_KEY = 'token';
 export interface AuthUser {
   id: string;
   name: string;
-  phone: string;
+  phone?: string;
   email: string;
 }
 
@@ -14,16 +14,20 @@ export interface AuthResponse {
   message?: string;
 }
 
-export interface RegisterPayload {
-  name: string;
+export interface GoogleAuthPayload {
   email: string;
+  name: string;
+  googleId: string;
+}
+
+export interface RegisterPayload {
+  email: string;
+  name: string;
   phone: string;
-  password: string;
 }
 
 export interface LoginPayload {
   phone: string;
-  password: string;
 }
 
 export interface AnalyzeLegalPayload {
@@ -105,7 +109,7 @@ export interface GenerateDocumentPayload {
   problem: string;
   userDetails: {
     name: string;
-    phone: string;
+    phone?: string;
     email: string;
     pincode?: string;
   };
@@ -220,7 +224,7 @@ export function removeToken() {
 }
 
 export async function registerUser(payload: RegisterPayload) {
-  return request<{ success: boolean; token: string; user: AuthUser; message?: string }>('/api/register', {
+  return request<AuthResponse>('/api/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -230,6 +234,12 @@ export async function loginUser(payload: LoginPayload) {
   return request<AuthResponse>('/api/login', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export async function loginAsDemo() {
+  return request<AuthResponse>('/api/auth/demo', {
+    method: 'POST',
   });
 }
 

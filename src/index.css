@@ -5,14 +5,14 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-serif: "Cormorant Garamond", serif;
   
-  --color-brand-bg: #2D1B14; /* Deep Mahogany */
-  --color-brand-ink: #F5F2ED; /* Parchment White */
-  --color-brand-line: #D4AF37; /* Brass/Gold */
-  --color-brand-accent: #D4AF37; 
-  --color-brand-success: #4A6741;
-  --color-brand-court: #8B0000;
-  --color-parchment: #F5F2ED;
-  --color-leather: #1A0F0A;
+  --color-brand-bg: #071422;
+  --color-brand-ink: #e8f2ff;
+  --color-brand-line: #d8b44a;
+  --color-brand-accent: #f0cf73;
+  --color-brand-success: #22c55e;
+  --color-brand-court: #2563eb;
+  --color-parchment: #eaf4ff;
+  --color-leather: #04101c;
 }
 
 @layer base {
@@ -23,8 +23,9 @@
   body {
     @apply bg-brand-bg text-brand-ink font-sans;
     background-image:
-      radial-gradient(circle at top, rgba(212, 175, 55, 0.08), transparent 28%),
-      radial-gradient(circle at center, #3d251c 0%, #2D1B14 100%);
+      radial-gradient(circle at top, rgba(78, 164, 255, 0.14), transparent 30%),
+      radial-gradient(circle at 20% 20%, rgba(127, 195, 255, 0.08), transparent 26%),
+      radial-gradient(circle at center, #10263f 0%, #071422 100%);
     line-height: 1.5;
   }
 
@@ -55,7 +56,7 @@
 }
 
 .parchment-bubble {
-  @apply bg-parchment text-[#2D1B14] rounded-2xl p-6 shadow-md border-l-4 border-brand-line relative;
+  @apply bg-parchment text-[#0b1b2d] rounded-2xl p-6 shadow-md border-l-4 border-brand-line relative;
   box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
 }
 
@@ -84,8 +85,9 @@
 .hero-shell {
   @apply relative rounded-[2rem] border border-brand-line/15;
   background:
-    radial-gradient(circle at top left, rgba(212, 175, 55, 0.16), transparent 36%),
-    linear-gradient(135deg, rgba(26, 15, 10, 0.94), rgba(45, 27, 20, 0.98));
+    radial-gradient(circle at top left, rgba(78, 164, 255, 0.22), transparent 36%),
+    radial-gradient(circle at bottom right, rgba(127, 195, 255, 0.08), transparent 34%),
+    linear-gradient(135deg, rgba(4, 16, 28, 0.96), rgba(7, 20, 34, 0.98));
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
 }
 
@@ -118,8 +120,8 @@
 }
 
 .field-input:focus {
-  border-color: rgba(212, 175, 55, 0.6);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+  border-color: rgba(216, 180, 74, 0.65);
+  box-shadow: 0 0 0 4px rgba(216, 180, 74, 0.12);
 }
 
 .secondary-button {
@@ -188,7 +190,7 @@
 .chat-shell {
   @apply flex max-h-96 flex-col gap-4 overflow-y-auto rounded-2xl border border-brand-line/15 bg-black/10 p-4;
   scrollbar-width: thin;
-  scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+  scrollbar-color: rgba(216, 180, 74, 0.35) transparent;
 }
 
 .intake-mode-switch {
@@ -201,9 +203,9 @@
 
 .intake-main-grid {
   display: grid;
-  gap: 1.25rem;
-  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
-  align-items: start;
+  gap: 1.5rem;
+  grid-template-columns: minmax(360px, 0.88fr) minmax(0, 1.12fr);
+  align-items: stretch;
 }
 
 .intake-form-grid {
@@ -226,10 +228,23 @@
 
 .conversation-side {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .conversation-actions {
   @apply border-t border-brand-line/10 pt-4;
+}
+
+.intake-stage-shell {
+  width: min(100%, 1220px);
+  margin-inline: auto;
+}
+
+.conversation-side .chat-shell {
+  flex: 1;
+  min-height: 440px;
+  max-height: none;
 }
 
 .chat-bubble {
@@ -241,7 +256,7 @@
 }
 
 .chat-bubble-assistant {
-  @apply self-start border border-brand-line/15 bg-[#120b08] text-brand-ink;
+  @apply self-start border border-brand-line/15 bg-[#091523] text-brand-ink;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
 }
 
@@ -250,7 +265,7 @@
 }
 
 .chat-shell::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.28);
+  background: rgba(216, 180, 74, 0.28);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;

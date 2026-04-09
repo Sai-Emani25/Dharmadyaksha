@@ -13,6 +13,7 @@ import {
   getSystemStatus,
   legalChat,
   login,
+  loginAsDemo,
   register,
   saveDocument,
   saveEvidence,
@@ -28,6 +29,7 @@ app.use(express.json());
 
 app.post('/api/register', register);
 app.post('/api/login', login);
+app.post('/api/auth/demo', loginAsDemo);
 app.get('/api/auth/me', getMe);
 app.get('/api/system/status', getSystemStatus);
 app.post('/api/jury/connect', connectWithJury);
